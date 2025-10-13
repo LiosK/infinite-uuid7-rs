@@ -9,8 +9,8 @@ repository = "https://github.com/LiosK/infinite-uuid7-rs"
 publish = false
 
 [dependencies]
-rand = "0.8"
-uuid7 = "0.7.0"
+rand = "0.9"
+uuid7 = { version = "1.2", features = ["rand09"] }
 
 [profile.release]
 lto = true

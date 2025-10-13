@@ -1,14 +1,11 @@
 use std::{io, io::Write as _, time};
 
-use rand::rngs::ThreadRng;
-use uuid7::V7Generator;
-
 fn main() -> io::Result<()> {
     let mut out = io::BufWriter::new(io::stdout());
     eprintln!("Print stats every 10 seconds....");
 
-    let mut g: V7Generator<ThreadRng> = Default::default();
-    let mut counters: Counters = Default::default();
+    let mut g = uuid7::V7Generator::with_rand09(rand::rng());
+    let mut counters = Counters::default();
     let mut ts_prev_print = get_timestamp();
     loop {
         let ts = get_timestamp();
@@ -19,7 +16,7 @@ fn main() -> io::Result<()> {
         });
 
         out.write_all(id.encode().as_bytes()).unwrap();
-        out.write_all(&[b'\n']).unwrap();
+        out.write_all(b"\n").unwrap();
 
         if ts >= ts_prev_print + 10_000 {
             counters.print_stats();
