@@ -1,4 +1,4 @@
-use std::{io, io::Write as _, time};
+use std::{io, io::Write as _, num, time};
 
 fn main() -> io::Result<()> {
     let mut out = io::BufWriter::new(io::stdout());
@@ -20,7 +20,7 @@ fn main() -> io::Result<()> {
 
         if ts >= ts_prev_print + 10_000 {
             counters.print_stats();
-            counters.reset();
+            counters = Counters::default();
             ts_prev_print = ts;
         }
     }
@@ -36,8 +36,8 @@ fn get_timestamp() -> u64 {
 
 #[derive(Debug, Default)]
 struct Counters {
-    count: isize,
-    clock_rollback: isize,
+    count: num::Saturating<usize>,
+    clock_rollback: num::Saturating<usize>,
 }
 
 impl Counters {
@@ -46,10 +46,5 @@ impl Counters {
             "Total {}, ClockRollback {}",
             self.count, self.clock_rollback
         );
-    }
-
-    fn reset(&mut self) {
-        self.count = 0;
-        self.clock_rollback = 0;
     }
 }
