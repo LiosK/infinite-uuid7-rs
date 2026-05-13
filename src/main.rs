@@ -4,15 +4,16 @@ fn main() -> io::Result<()> {
     let mut out = io::BufWriter::new(io::stdout());
     eprintln!("Print stats every 10 seconds....");
 
-    let mut g = uuid7::V7Generator::with_rand09(rand::rng());
+    let mut g = uuid7::V7Generator::with_rand010(rand::rng());
+    g.set_rollback_allowance(1);
     let mut counters = Counters::default();
     let mut ts_prev_print = get_timestamp();
     loop {
         let ts = get_timestamp();
         counters.count += 1;
-        let id = g.generate_or_abort_core(ts, 1).unwrap_or_else(|| {
+        let id = g.generate_or_abort_with_ts(ts).unwrap_or_else(|| {
             counters.clock_rollback += 1;
-            g.generate_or_reset_core(ts, 1)
+            g.generate_or_reset_with_ts(ts)
         });
 
         out.write_all(id.encode().as_bytes()).unwrap();
